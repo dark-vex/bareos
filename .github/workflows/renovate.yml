@@ -15,6 +15,10 @@ jobs:
   renovate:
     runs-on: ubuntu-latest
     steps:
+      - uses: wiz-sec-public/wiz-sensor-github-action@ce0c5fb948754fd3224f49611c8dc8f506d271d1 #v0.9.5 
+        with:
+          token: ${{ secrets.WIZ_SENSOR_TOKEN }}
+
       - name: Generate App token
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
