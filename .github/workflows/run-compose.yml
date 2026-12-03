@@ -27,7 +27,7 @@ jobs:
       matrix:
         module: [ubuntu-pgsql, alpine-pgsql]
     steps:
-      - uses: wiz-sec-public/wiz-sensor-github-action@v0.9.5
+      - uses: wiz-sec-public/wiz-sensor-github-action@ce0c5fb948754fd3224f49611c8dc8f506d271d1 #v0.9.5 
         with:
           token: ${{ secrets.WIZ_SENSOR_TOKEN }}
 
