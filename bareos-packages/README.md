@@ -87,7 +87,7 @@ Package names per component (from the bareos debian/ tree):
 | storage (sd)   | `bareos-common`, `bareos-storage`, `bareos-storage-tape`, `bareos-tools`          |
 | director-pgsql | `bareos-common`, `bareos-director`, `bareos-database-common`,                     |
 |                | `bareos-database-postgresql`, `bareos-database-tools`                             |
-| webui          | `bareos-webui` (23/24); `bareos-webui-php` (25+, `bareos-webui` is only a compat metapackage) |
+| webui          | `bareos-webui` (23/24); `bareos-webui` + `bareos-webui-php` (25+; `bareos-webui` is a compat metapackage that depends on `-php`) |
 
 Use the `.claude/skills/add-bareos-version` skill to generate component directories once
 a release is published — it handles the Dockerfile template and entrypoint wiring.

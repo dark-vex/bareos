@@ -31,6 +31,7 @@ RUN apt-get update -qq \
  && tar -xzf /tmp/bareos-pkgs.tar.gz -C /tmp/bareos-debs \
  && apt-get install -qq -y --no-install-recommends \
     tzdata \
+    /tmp/bareos-debs/bareos-webui_*.deb \
     /tmp/bareos-debs/bareos-webui-php_*.deb \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/* /tmp/bareos-pkgs.tar.gz /tmp/bareos-debs

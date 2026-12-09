@@ -13,7 +13,7 @@ Last verified: 2026-12-09
 | 24 | ubuntu:noble (24.04) | — | — | ✗ no versioned repo; built from source (`bareos-packages/`, Release/24.0.13), installed from release asset `bareos-24-noble.tar.gz` |
 | 25 | ubuntu:noble (24.04) | — | — | ✗ no versioned repo (`current/` now serves 26.x pre-releases); built from source (`bareos-packages/`, Release/25.1.3), installed from release asset `bareos-25-noble.tar.gz` (`pkg/bareos-packages-v2`) |
 
-**Release-asset pattern (Ubuntu 23/24/25)**: these images install `.deb`s from a GitHub Release (`ARG BAREOS_PKG_RELEASE/BAREOS_PKG_REPO/BAREOS_PKG_ASSET`, curl + tar into `/tmp/bareos-debs`, `apt-get install /tmp/bareos-debs/<pkg>_*.deb`). Copy the nearest `*-ubuntu` Dockerfile and change the asset name / release tag (for webui on 25+, install `bareos-webui-php_*.deb` — `bareos-webui` is only a compat metapackage requiring `>= 25.1.3~pre25`); add the version to `bareos-packages/matrix.yml` and the workflow matrix first.
+**Release-asset pattern (Ubuntu 23/24/25)**: these images install `.deb`s from a GitHub Release (`ARG BAREOS_PKG_RELEASE/BAREOS_PKG_REPO/BAREOS_PKG_ASSET`, curl + tar into `/tmp/bareos-debs`, `apt-get install /tmp/bareos-debs/<pkg>_*.deb`). Copy the nearest `*-ubuntu` Dockerfile and change the asset name / release tag (for webui on 25+, install both `bareos-webui_*.deb` and `bareos-webui-php_*.deb` — `bareos-webui` is a compat metapackage requiring `-php >= 25.1.3~pre25`, and CI's version check queries `bareos-webui`); add the version to `bareos-packages/matrix.yml` and the workflow matrix first.
 
 **Note**: For v22, `current/` always tracks the latest Bareos release. The directory name reflects Ubuntu version, not Bareos version.
 
