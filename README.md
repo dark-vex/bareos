@@ -107,7 +107,7 @@ unaffected. Use `24-alpine` or `25-alpine` for maintained Alpine images.
 
 | Bareos version | Ubuntu image | Alpine image | API image | Notes |
 |:--|:--|:--|:--|:--|
-| 25 | `25-ubuntu` on Ubuntu 24.04 | `25-alpine` on Alpine 3.24 | `25-alpine` | Ubuntu from `download.bareos.org/current/` (moving feed, serves `~pre` builds); Alpine amd64+arm64/v8 |
+| 25 | `25-ubuntu` on Ubuntu 24.04 | `25-alpine` on Alpine 3.24 | `25-alpine` | Ubuntu from release-built `.deb`s (`pkg/bareos-packages-v2`, Release/25.1.3); Alpine amd64+arm64/v8 |
 | 24 | `24-ubuntu` on Ubuntu 24.04 | `24-alpine` on Alpine 3.23 | `24-alpine` (latest) | Ubuntu from GitHub package release; Alpine amd64+arm64/v8 |
 | 23 | `23-ubuntu` on Ubuntu 22.04 | — | `23-alpine` | Ubuntu from GitHub package release; Alpine components retired (Alpine 3.21 EOL 2026-11-01, tags frozen — see Deprecated Tags above) |
 | 22 | `22-ubuntu` on Ubuntu 22.04 | `22-alpine` on Alpine 3.18 | — | Deprecated: existing tags remain published but frozen, no further rebuilds or CVE patches (see Deprecated Tags above); `bareos-restapi` 22.x fails to import (see `bareos-api` tags above) |
@@ -151,17 +151,20 @@ against the new image.
 
 `download.bareos.org/current/` is a moving feed that serves upstream
 pre-release (`~pre`) builds of the newest Bareos and does not
-provide pinned 23 or 24 Ubuntu repositories. This repo builds pinned `.deb`
+provide pinned 23, 24 or 25 Ubuntu repositories. This repo builds pinned `.deb`
 packages from upstream Bareos release tags and publishes them as GitHub Release
 assets.
 
-The Ubuntu 23/24 Dockerfiles consume the package release
-`pkg/bareos-packages-v1`:
+The Ubuntu 23/24/25 Dockerfiles consume the package release
+`pkg/bareos-packages-v2` (built from Bareos 23.1.10, 24.0.13 and 25.1.3).
+The older `pkg/bareos-packages-v1` release (23.1.7, 24.0.10) is superseded and
+only still used by the frozen `22-ubuntu` images:
 
 | asset | used by |
 |:--|:--|
 | `bareos-23-jammy.tar.gz` | `23-ubuntu` component images |
 | `bareos-24-noble.tar.gz` | `24-ubuntu` component images |
+| `bareos-25-noble.tar.gz` | `25-ubuntu` component images (Bareos 25.1.3) |
 
 See [bareos-packages/README.md][bareos-packages-readme] for local package
 builds and release publishing details.
@@ -431,7 +434,7 @@ docker build -t bareos-webui:24-ubuntu webui/24-ubuntu
 docker build -t bareos-api:24-alpine api/24-alpine
 ```
 
-For Ubuntu 23/24 images, the package release assets must exist before the
+For Ubuntu 23/24/25 images, the package release assets must exist before the
 build can download them.
 
 ## Links

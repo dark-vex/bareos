@@ -25,10 +25,13 @@ jobs:
       matrix:
         include:
           - bareos_branch: bareos-23
-            bareos_ref: Release/23.1.7
+            bareos_ref: Release/23.1.10
             ubuntu_codename: jammy
           - bareos_branch: bareos-24
-            bareos_ref: Release/24.0.10
+            bareos_ref: Release/24.0.13
+            ubuntu_codename: noble
+          - bareos_branch: bareos-25
+            bareos_ref: Release/25.1.3
             ubuntu_codename: noble
 
     steps:
@@ -88,7 +91,7 @@ jobs:
           done
           ls -l bareos-*.tar.gz
           tarballs=(bareos-*.tar.gz)
-          test "${#tarballs[@]}" -eq 2
+          test "${#tarballs[@]}" -eq 3
           sha256sum bareos-*.tar.gz
 
       - name: Publish to GitHub Release

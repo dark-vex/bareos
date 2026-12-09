@@ -28,6 +28,7 @@ Accept: a list of `{component, version, flavor}` tuples. Examples:
 From `references/upstream-sources.md`:
 
 - If the version has no upstream source for the requested flavor → stop and tell the user what's missing.
+- If the Ubuntu row says release asset (23/24/25) → no apt repo/key: reuse the nearest Ubuntu Dockerfile's `BAREOS_PKG_*` pattern, point `BAREOS_PKG_ASSET` at `bareos-<N>-<codename>.tar.gz`, and make sure that asset exists in the current `pkg/bareos-packages-vN` release (add it to `bareos-packages/matrix.yml` + workflow and cut a new release otherwise).
 - If the source is marked `current/` → note that the image will install whatever Bareos is current (as of the build date, not the directory name).
 
 ### 3. Find the reference template
@@ -76,4 +77,4 @@ Also copy `bareos-alpine-packages/keys/bareos-apk@dark-vex.rsa.pub` into the new
 - v20–21 (old style): `curl -Ls $BAREOS_KEY -o /tmp/bareos.key` then `apt-key add /tmp/bareos.key`
 - v22+ (new style): `curl -fsSL $BAREOS_KEY -o /tmp/bareos.key`, check that the only fingerprint in the file equals `ARG BAREOS_KEY_FINGERPRINT` (`gpg --batch --show-keys --with-colons` + `awk`), then `gpg --batch --dearmor -o /usr/share/keyrings/bareos.gpg /tmp/bareos.key` and `[signed-by=/usr/share/keyrings/bareos.gpg]` in sources.list
 
-When generating v26-ubuntu, ensure the old gpg style described above is adapted to the new style shown in v25-ubuntu, including `ARG BAREOS_KEY_FINGERPRINT` and the fingerprint check. Take the fingerprint from the upstream sources table; if the key changed, verify the new fingerprint against a second source (keyserver or Bareos docs) before updating it — never drop the check.
+This key handling applies only to apt-repo based images (v20–22). v23–25 Ubuntu use the release-asset pattern instead (no key). When generating v26-ubuntu, if upstream publishes a pinned apt repo ensure the old gpg style described above is adapted to the new style shown in v25-ubuntu, including `ARG BAREOS_KEY_FINGERPRINT` and the fingerprint check. Take the fingerprint from the upstream sources table; if the key changed, verify the new fingerprint against a second source (keyserver or Bareos docs) before updating it — never drop the check.
