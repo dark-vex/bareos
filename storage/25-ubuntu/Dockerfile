@@ -17,30 +17,26 @@ LABEL org.label-schema.schema-version="1.0" \
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-ARG BAREOS_KEY=https://download.bareos.org/current/Ubuntu_24.04/Release.key
-ARG BAREOS_REPO=https://download.bareos.org/current/Ubuntu_24.04/
-ARG BAREOS_KEY_FINGERPRINT=82834CF002D89BA55C1ED0AA42DA24A6DFEF9127
+ARG BAREOS_PKG_RELEASE=pkg%2Fbareos-packages-v2
+ARG BAREOS_PKG_REPO=https://github.com/Dark-Vex/bareos
+ARG BAREOS_PKG_ASSET=bareos-25-noble.tar.gz
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 RUN apt-get update -qq \
  && apt-get upgrade -qq -y \
- && apt-get install -qq -y --no-install-recommends curl gnupg ca-certificates \
- && curl -fsSL "${BAREOS_KEY}" -o /tmp/bareos.key \
- && test "$(gpg --batch --show-keys --with-colons /tmp/bareos.key | awk -F: '$1 == "fpr" { print $10 }')" = "${BAREOS_KEY_FINGERPRINT}" \
- && gpg --batch --dearmor -o /usr/share/keyrings/bareos.gpg /tmp/bareos.key \
- && rm -f /tmp/bareos.key \
- && echo "deb [signed-by=/usr/share/keyrings/bareos.gpg] ${BAREOS_REPO} /" \
-      > /etc/apt/sources.list.d/bareos.list \
- && apt-get update -qq \
+ && apt-get install -qq -y --no-install-recommends ca-certificates curl \
+ && mkdir -p /tmp/bareos-debs \
+ && curl -fsSL "${BAREOS_PKG_REPO}/releases/download/${BAREOS_PKG_RELEASE}/${BAREOS_PKG_ASSET}" -o /tmp/bareos-pkgs.tar.gz \
+ && tar -xzf /tmp/bareos-pkgs.tar.gz -C /tmp/bareos-debs \
  && apt-get install -qq -y --no-install-recommends \
     tzdata mtx scsitools sg3-utils mt-st \
-    bareos-common \
-    bareos-storage \
-    bareos-storage-tape \
-    bareos-tools \
+    /tmp/bareos-debs/bareos-common_*.deb \
+    /tmp/bareos-debs/bareos-storage_*.deb \
+    /tmp/bareos-debs/bareos-storage-tape_*.deb \
+    /tmp/bareos-debs/bareos-tools_*.deb \
  && apt-get clean \
- && rm -rf /var/lib/apt/lists/* /etc/apt/sources.list.d/bareos.list
+ && rm -rf /var/lib/apt/lists/* /tmp/bareos-pkgs.tar.gz /tmp/bareos-debs
 
 COPY docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod u+x /docker-entrypoint.sh

@@ -17,7 +17,7 @@ LABEL org.label-schema.schema-version="1.0" \
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-ARG BAREOS_PKG_RELEASE=pkg%2Fbareos-packages-v1
+ARG BAREOS_PKG_RELEASE=pkg%2Fbareos-packages-v2
 ARG BAREOS_PKG_REPO=https://github.com/Dark-Vex/bareos
 ARG BAREOS_PKG_ASSET=bareos-24-noble.tar.gz
 

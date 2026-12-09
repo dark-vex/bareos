@@ -6,14 +6,14 @@ release tags for (Bareos version, Ubuntu codename) combinations that
 
 ## Why
 
-`download.bareos.org/current/` only serves the latest Bareos release (25.x as of 2026).
-Versioned repos exist only for Bareos 20 and 21. This builder covers the gap:
+`download.bareos.org/current/` only serves the latest upstream build (26.x pre-releases as of late 2026), so 25 is built from source too.
+Versioned upstream repos exist only for Bareos 20 and 21. This builder covers the gap:
 
 | Artifact bucket | Upstream ref     | Ubuntu codename | Published by upstream? |
 |-----------------|------------------|-----------------|------------------------|
-| bareos-23       | Release/23.1.7   | jammy (22.04)   | no — build from source |
-| bareos-24       | Release/24.0.10  | noble (24.04)   | no — build from source |
-| bareos-25       | current          | jammy / noble   | yes — `current/`       |
+| bareos-23       | Release/23.1.10  | jammy (22.04)   | no — build from source |
+| bareos-24       | Release/24.0.13  | noble (24.04)   | no — build from source |
+| bareos-25       | Release/25.1.3   | noble (24.04)   | no — build from source |
 
 ## Build locally
 
@@ -26,7 +26,7 @@ mkdir -p ../artifacts
 docker run --rm \
   -v "$(pwd)/../artifacts:/artifacts" \
   -e BAREOS_BRANCH=bareos-23 \
-  -e BAREOS_REF=Release/23.1.7 \
+  -e BAREOS_REF=Release/23.1.10 \
   -e UBUNTU_CODENAME=jammy \
   bareos-builder:jammy
 
@@ -34,7 +34,7 @@ docker run --rm \
 ls ../artifacts/bareos-23/jammy/
 ```
 
-Replace `jammy`, `bareos-23`, and `Release/23.1.7` with the matching matrix values for other variants.
+Replace `jammy`, `bareos-23`, and `Release/23.1.10` with the matching matrix values for other variants.
 
 ## CI / GitHub Actions
 
@@ -53,8 +53,8 @@ The `release` job rebuilds the matrix and attaches all package tarballs to the
 same GitHub Release:
 
 ```bash
-git tag pkg/bareos-packages-v1
-git push origin pkg/bareos-packages-v1
+git tag pkg/bareos-packages-v2
+git push origin pkg/bareos-packages-v2
 ```
 
 ## Consuming packages in component Dockerfiles
@@ -62,7 +62,7 @@ git push origin pkg/bareos-packages-v1
 Once a release exists, component Dockerfiles can install from it:
 
 ```dockerfile
-ARG BAREOS_PKG_RELEASE=pkg%2Fbareos-packages-v1
+ARG BAREOS_PKG_RELEASE=pkg%2Fbareos-packages-v2
 ARG BAREOS_PKG_REPO=https://github.com/Dark-Vex/bareos
 
 ADD ${BAREOS_PKG_REPO}/releases/download/${BAREOS_PKG_RELEASE}/bareos-23-jammy.tar.gz /tmp/bareos-pkgs.tar.gz
@@ -87,7 +87,7 @@ Package names per component (from the bareos debian/ tree):
 | storage (sd)   | `bareos-common`, `bareos-storage`, `bareos-storage-tape`, `bareos-tools`          |
 | director-pgsql | `bareos-common`, `bareos-director`, `bareos-database-common`,                     |
 |                | `bareos-database-postgresql`, `bareos-database-tools`                             |
-| webui          | `bareos-webui`                                                                    |
+| webui          | `bareos-webui` (23/24); `bareos-webui-php` (25+, `bareos-webui` is only a compat metapackage) |
 
 Use the `.claude/skills/add-bareos-version` skill to generate component directories once
 a release is published — it handles the Dockerfile template and entrypoint wiring.

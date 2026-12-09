@@ -170,13 +170,13 @@ directories were.
 |----------------|---------------------------------|---------------------|
 | 20             | versioned apt repo              | Alpine 3.15         |
 | 21             | versioned apt repo              | Alpine 3.17         |
-| 22             | `current/` (serves 25.x today) | Alpine 3.18 (22.0.3)|
+| 22             | `current/` (serves 26.x pre-releases today) | Alpine 3.18 (22.0.3)|
 | 23             | not published upstream          | Alpine 3.21 (23.0.4)|
 | 24             | not published upstream          | Alpine 3.23 (24.0.7)|
-| 25             | `current/xUbuntu_24.04/`        | Alpine 3.24 (25.0.3)|
+| 25             | not published upstream (`current/` serves 26.x pre-releases) | Alpine 3.24 (25.0.3)|
 
 Use `bareos-packages/` to build `.deb` packages from source for Ubuntu versions
-23–24. Alpine's own `community/bareos` package tracks upstream releases and
+23–25. Alpine's own `community/bareos` package tracks upstream releases and
 needs no source build for amd64 — only the arm64/v8 gap (every version) needs
 `bareos-alpine-packages/`. Once packages are published as GitHub Releases, use
 the `.claude/skills/add-bareos-version`
