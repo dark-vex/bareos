@@ -1,6 +1,6 @@
 # Bareos Upstream Source Table
 
-Last verified: 2026-06-01
+Last verified: 2026-12-09
 
 ## Ubuntu repos
 
@@ -10,10 +10,12 @@ Last verified: 2026-06-01
 | 21 | ubuntu:focal (20.04) | `https://download.bareos.org/bareos/release/21/xUbuntu_20.04/Release.key` | `https://download.bareos.org/bareos/release/21/xUbuntu_20.04/` | ✓ versioned |
 | 22 | ubuntu:jammy (22.04) | `https://download.bareos.org/current/xUbuntu_22.04/Release.key` | `https://download.bareos.org/current/xUbuntu_22.04/` | ⚠ current/ installs latest Bareos (25.x as of 2026-04); **deprecated by this fork** — existing `22-*` tags stay published but frozen, no longer built or patched (see CLAUDE.md's Version Support section) |
 | 23 | — | — | — | ✗ no versioned repo; current/ does not pin to 23 |
-| 24 | ubuntu:noble (24.04) | `https://download.bareos.org/current/xUbuntu_24.04/Release.key` | `https://download.bareos.org/current/xUbuntu_24.04/` | ⚠ current/ installs latest Bareos (25.x as of 2026-04) |
-| 25 | ubuntu:noble (24.04) | `https://download.bareos.org/current/xUbuntu_24.04/Release.key` | `https://download.bareos.org/current/xUbuntu_24.04/` | ⚠ current/ installs latest Bareos (25.x as of 2026-06); 25-ubuntu images built from this |
+| 24 | ubuntu:noble (24.04) | — | — | ✗ no versioned repo; built from source (`bareos-packages/`, Release/24.0.13), installed from release asset `bareos-24-noble.tar.gz` |
+| 25 | ubuntu:noble (24.04) | — | — | ✗ no versioned repo (`current/` now serves 26.x pre-releases); built from source (`bareos-packages/`, Release/25.1.3), installed from release asset `bareos-25-noble.tar.gz` (`pkg/bareos-packages-v2`) |
 
-**Note**: For v22+, `current/` always tracks the latest Bareos release. The directory name reflects Ubuntu version, not Bareos version.
+**Release-asset pattern (Ubuntu 23/24/25)**: these images install `.deb`s from a GitHub Release (`ARG BAREOS_PKG_RELEASE/BAREOS_PKG_REPO/BAREOS_PKG_ASSET`, curl + tar into `/tmp/bareos-debs`, `apt-get install /tmp/bareos-debs/<pkg>_*.deb`). Copy the nearest `*-ubuntu` Dockerfile and change the asset name / release tag (for webui on 25+, install both `bareos-webui_*.deb` and `bareos-webui-php_*.deb` — `bareos-webui` is a compat metapackage requiring `-php >= 25.1.3~pre25`, and CI's version check queries `bareos-webui`); add the version to `bareos-packages/matrix.yml` and the workflow matrix first.
+
+**Note**: For v22, `current/` always tracks the latest Bareos release. The directory name reflects Ubuntu version, not Bareos version.
 
 **Signing key**: `current/` repos are signed by "Bareos experimental Signing Key <signing@bareos.com>", rsa4096 created 2019-10-28, fingerprint `82834CF002D89BA55C1ED0AA42DA24A6DFEF9127` (no subkeys). Verified 2026-09-27 against both `current/xUbuntu_24.04/Release.key` and keyserver.ubuntu.com. Dockerfiles pin it via `ARG BAREOS_KEY_FINGERPRINT`.
 

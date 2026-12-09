@@ -14,9 +14,9 @@ cd /src
 
 if [ ! -f debian/changelog ]; then
     if [[ "${BAREOS_REF}" =~ ^Release/([0-9]+[.][0-9]+[.][0-9]+.*)$ ]]; then
-        VERSION="${BASH_REMATCH[1]}~localsrc"
+        VERSION="${BASH_REMATCH[1]}+localsrc"
     else
-        VERSION="${BAREOS_BRANCH#bareos-}.0.0~localsrc"
+        VERSION="${BAREOS_BRANCH#bareos-}.0.0+localsrc"
     fi
     echo "==> Generating debian/changelog (${VERSION}) ..."
     DEBEMAIL="builder@localhost" DEBFULLNAME="Local Builder" \
@@ -36,8 +36,8 @@ case "${BAREOS_BRANCH}" in
         apt-get install -qq -y --no-install-recommends \
             qtbase5-dev qttools5-dev qtbase5-dev-tools libqt5widgets5
         ;;
-    bareos-24)
-        echo "==> Installing Qt5 + gRPC + CPM-satisfying system packages (v24) ..."
+    bareos-24|bareos-25)
+        echo "==> Installing Qt5 + gRPC + CPM-satisfying system packages (v24/v25) ..."
         apt-get install -qq -y --no-install-recommends \
             qtbase5-dev qttools5-dev qtbase5-dev-tools libqt5widgets5 \
             libcli11-dev libfmt-dev libmsgsl-dev \
@@ -65,6 +65,17 @@ mk-build-deps \
     --tool "apt-get -qq -y --no-install-recommends -o Debug::pkgProblemResolver=yes" \
     debian/control
 rm -f /src/bareos-build-deps_*.deb
+
+# Bareos 25+ ships a Vue webui whose install step requires a built dist (npm/vite,
+# not available on noble). We only publish the classic PHP webui. The install step
+# accepts a prebuilt webui-vue/dist only when the tree has no .git, so stub the
+# dist and drop the clone's git metadata.
+if [ -d webui-vue ]; then
+    echo "==> Stubbing webui-vue dist (Vue webui package is not used) ..."
+    mkdir -p webui-vue/dist
+    echo '<!doctype html>' > webui-vue/dist/index.html
+    rm -rf .git
+fi
 
 echo "==> Building packages (nocheck nodoc) ..."
 DEB_BUILD_OPTIONS="nocheck nodoc parallel=$(nproc)" \
