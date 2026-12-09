@@ -18,8 +18,8 @@ LABEL org.label-schema.schema-version="1.0" \
 ENV DEBIAN_FRONTEND=noninteractive
 ENV BAREOS_DPKG_CONF="bareos-database-common bareos-database-common"
 
-ARG BAREOS_KEY=https://download.bareos.org/current/xUbuntu_24.04/Release.key
-ARG BAREOS_REPO=https://download.bareos.org/current/xUbuntu_24.04/
+ARG BAREOS_KEY=https://download.bareos.org/current/Ubuntu_24.04/Release.key
+ARG BAREOS_REPO=https://download.bareos.org/current/Ubuntu_24.04/
 ARG BAREOS_KEY_FINGERPRINT=82834CF002D89BA55C1ED0AA42DA24A6DFEF9127
 
 ARG PGDG_KEY=https://www.postgresql.org/media/keys/ACCC4CF8.asc
