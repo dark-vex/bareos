@@ -1,4 +1,4 @@
-FROM python:3.14-alpine@sha256:612257d84643cd0004760235eac1b33ca0b4b7d45910a9644033020e9a316487
+FROM python:3.14-alpine@sha256:11d827e8c7879fd45bf262d5f8d1e75b7952ab44f3f8a773425be8ebed725ea9
 
 LABEL maintainer="bareos@ddlns.net"
 
