@@ -751,6 +751,46 @@ scenario_prune_dockerhub_fails_closed_after_exhausting_retries() {
   fi
 }
 
+scenario_prune_no_legacy_sig_att_tags() {
+  echo "--- scenario (l): prune is a clean no-op when zero legacy sig/att tags exist ---"
+  setup_fixture
+  reset_env
+  base_env
+  export INPUT_DOCKERHUB_USER="dhuser"
+  export INPUT_DOCKERHUB_PASS="dhpass"
+
+  # Post-cosign-v3 steady state: signatures and attestations are stored as
+  # OCI 1.1 referrers, so neither registry has any sha256-*.sig or .att tags.
+  REGCTL_TAGS_DIR="${WORKDIR}/regctl_tags"
+  mkdir -p "${REGCTL_TAGS_DIR}"
+  cat > "${REGCTL_TAGS_DIR}/test-registry_bareos-director-pgsql.txt" <<TAGS
+24
+latest
+TAGS
+  export REGCTL_TAGS_DIR
+
+  dh_live_hex=$(printf '%s' "dockerhub-live-fixture-l" | sha256sum | cut -d' ' -f1)
+  DOCKERHUB_TAGS_PAGE1_FILE="${WORKDIR}/dockerhub_tags_page1.json"
+  cat > "${DOCKERHUB_TAGS_PAGE1_FILE}" <<JSON
+{"results":[{"name":"24","digest":"sha256:${dh_live_hex}"},{"name":"latest","digest":"sha256:${dh_live_hex}"}],"next":null}
+JSON
+  export DOCKERHUB_TAGS_PAGE1_FILE
+
+  run_entrypoint
+  local rc=$?
+
+  assert_eq "${rc}" "0" "exit code"
+  if grep -qE "^regctl tag delete [^ ]+:sha256-" "${CALL_LOG}"; then
+    fail "primary registry: unexpected sig/att tag delete when zero legacy tags exist"
+  fi
+  if grep -qE "^curl .*-X DELETE.*hub\.docker\.com.*/tags/sha256-" "${CALL_LOG}"; then
+    fail "Docker Hub: unexpected sig/att tag delete when zero legacy tags exist"
+  fi
+  if ! grep -qF "Prune summary: pruned=0 kept=0" "${WORKDIR}/output.log"; then
+    fail "expected Prune summary: pruned=0 kept=0"
+  fi
+}
+
 scenario_all_success
 scenario_single_failed_push
 scenario_failed_manifest_create
@@ -762,6 +802,7 @@ scenario_prune_skipped_on_failed_run
 scenario_prune_fails_closed_on_unresolvable_digest
 scenario_prune_dockerhub_retries_malformed_response
 scenario_prune_dockerhub_fails_closed_after_exhausting_retries
+scenario_prune_no_legacy_sig_att_tags
 
 if [[ "${FAILURES}" -eq 0 ]]; then
   echo "All scenarios passed."

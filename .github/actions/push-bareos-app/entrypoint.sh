@@ -326,15 +326,20 @@ fi
 [[ -n "${dockerhub_auth_header_file}" ]] && rm -f "${dockerhub_auth_header_file}"
 echo ::endgroup::
 
-# Prune orphaned cosign sig/att tags: any sha256-<hex>.sig / .att tag in a
+# Prune orphaned legacy cosign sig/att tags: cosign v3 writes both signatures
+# and attestations as OCI 1.1 subject-linked referrers (creating no new
+# sha256-<hex>.sig or .att tags), so this loop is kept as a transition-window
+# cleanup for pre-existing legacy tags. Any sha256-<hex>.sig / .att tag in a
 # repo touched this run whose digest doesn't match any *other, real* tag
 # currently in that repo is orphaned — nothing human-readable points at what
-# it signs. The live set is derived from the registry's own current tags,
-# not from pushed_digests.txt: a version can be live in a registry without
-# being part of this run at all (e.g. a deprecated version excluded from CI
-# but whose previously published tags are intentionally left in place — see
-# CLAUDE.md's "Deprecated versions" section), so pushed_digests.txt is never
-# a complete live-digest set on its own, only a record of what changed.
+# it signs — and once a repo has zero legacy sig/att tags left, the delete
+# loops harmlessly no-op (pruned=0 kept=0). The live set is derived from the
+# registry's own current tags, not from pushed_digests.txt: a version can be
+# live in a registry without being part of this run at all (e.g. a deprecated
+# version excluded from CI but whose previously published tags are
+# intentionally left in place — see CLAUDE.md's "Deprecated versions"
+# section), so pushed_digests.txt is never a complete live-digest set on its
+# own, only a record of what changed.
 #
 # Only runs when this job had zero errors: a partial run (a blocked Wiz
 # scan, a failed push) can leave a tag this job normally touches pointing at
