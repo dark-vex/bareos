@@ -780,6 +780,17 @@ JSON
   local rc=$?
 
   assert_eq "${rc}" "0" "exit code"
+  # Prove both registries actually enumerated tags and resolved live digests
+  # rather than silently skipping the prune pass.
+  assert_line "regctl tag ls test-registry/bareos-director-pgsql --host reg=registry.example.com,tls=enabled"
+  assert_line "regctl image digest test-registry/bareos-director-pgsql:24 --host reg=registry.example.com,tls=enabled"
+  assert_line "regctl image digest test-registry/bareos-director-pgsql:latest --host reg=registry.example.com,tls=enabled"
+  assert_line "curl -sS -H @[^ ]+ https://hub\.docker\.com/v2/repositories/darkvex/bareos-director-pgsql/tags/\?page_size=100"
+  auth_token_fetches=$(grep -cE "^curl --fail -sS -H Content-Type: application/json --data-binary @- https://hub\.docker\.com/v2/auth/token\$" "${CALL_LOG}")
+  assert_eq "${auth_token_fetches}" "2" "Docker Hub auth token fetches"
+  if grep -qiF "skipping prune" "${WORKDIR}/output.log"; then
+    fail "unexpected skipping prune warning in clean zero-legacy-tag run"
+  fi
   if grep -qE "^regctl tag delete [^ ]+:sha256-" "${CALL_LOG}"; then
     fail "primary registry: unexpected sig/att tag delete when zero legacy tags exist"
   fi

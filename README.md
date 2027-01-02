@@ -367,7 +367,8 @@ scraped by [Prometheus][prometheus-href].
 Images published from `master` are signed with [cosign][cosign-href] v3 keyless
 signing through GitHub Actions OIDC, and carry an SPDX SBOM and a SLSA
 provenance attestation. Signatures are made on image digests, so resolve the
-tag first and verify the digest (examples assume **cosign v3**):
+tag first and verify the digest using **cosign `>= v3.1.6`** (preferably
+`v3.1.7`):
 
 ```bash
 image=darkvex/bareos-director:25-alpine-pgsql
@@ -390,15 +391,24 @@ Both signatures and attestations are published in the
 linked via the OCI 1.1 `subject` field (no legacy `sha256-*.sig` or `.att`
 tags are created for newly published images):
 
-* **cosign v3 clients (recommended):** OCI 1.1 bundle verification is the
-  default — run the commands above as shown. To verify older pre-v3 images that
-  still carry legacy `sha256-*.sig` tags (for example frozen `23-alpine` images
-  or images not yet rebuilt since the cosign v3 migration), pass
-  `--new-bundle-format=false` to `cosign verify`.
-* **cosign v2 clients (`v2.6.x`):** `--new-bundle-format` defaults to `false`,
-  so pass `--new-bundle-format` to both `cosign verify` and
-  `cosign verify-attestation` for newly published images (and omit it when
-  verifying legacy pre-v3 `.sig` tags).
+* **Minimum client version (`cosign >= v3.1.6`, preferably `v3.1.7`):**
+  Required for `cosign verify` due to
+  [GHSA-8984-84r5-8mvx](https://github.com/sigstore/cosign/security/advisories/GHSA-8984-84r5-8mvx).
+  Cosign `<= v3.1.5` and `v2.6.x` do not enforce the signature predicate type
+  when verifying OCI 1.1 bundles and can falsely accept an SBOM or provenance
+  attestation bundle as an image signature — directly relevant here because
+  every published image carries three bundles sharing the same
+  `application/vnd.dev.sigstore.bundle.v0.3+json` media type. Do not rely on
+  `v2.6.x` for `cosign verify` (it auto-detects OCI 1.1 bundles even without
+  `--new-bundle-format` and lacks the `GHSA-8984-84r5-8mvx` fix).
+* **Pre-v3 legacy `.sig` images:** For older images not yet rebuilt since the
+  cosign v3 migration (including frozen `23-alpine` images) that still carry
+  legacy `sha256-*.sig` tags, pass `--new-bundle-format=false` to
+  `cosign verify` **only** — do not pass it to `cosign verify-attestation`,
+  which breaks attestation verification on images whose attestations were
+  already published as OCI 1.1 bundles. Because `--new-bundle-format=false` is
+  deprecated in cosign v3, frozen `23-alpine` images will eventually require an
+  older cosign binary or re-signing once the flag is removed.
 
 Re-signing or re-attesting the same digest (e.g. a re-run after a transient CI
 failure) currently appends a new referrer rather than replacing the prior one
