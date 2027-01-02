@@ -364,10 +364,11 @@ scraped by [Prometheus][prometheus-href].
 
 ## Verifying Images
 
-Images published from `master` are signed with [cosign][cosign-href] keyless
+Images published from `master` are signed with [cosign][cosign-href] v3 keyless
 signing through GitHub Actions OIDC, and carry an SPDX SBOM and a SLSA
 provenance attestation. Signatures are made on image digests, so resolve the
-tag first and verify the digest:
+tag first and verify the digest using **cosign `>= v3.1.6`** (preferably
+`v3.1.7`):
 
 ```bash
 image=darkvex/bareos-director:25-alpine-pgsql
@@ -378,7 +379,6 @@ cosign verify "darkvex/bareos-director@${digest}" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
 cosign verify-attestation --type spdxjson "darkvex/bareos-director@${digest}" \
-  --new-bundle-format \
   --certificate-identity-regexp '^https://github.com/dark-vex/bareos/\.github/workflows/ci-[a-z]+\.yml@refs/heads/master$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
@@ -386,18 +386,36 @@ cosign verify-attestation --type spdxjson "darkvex/bareos-director@${digest}" \
 Use `--type slsaprovenance` to verify the provenance attestation instead of
 the SBOM.
 
-Attestations are published in the [Sigstore bundle format][cosign-href],
-linked via the OCI 1.1 `subject` field, so `--new-bundle-format` is required
-to verify them. Images published before this change still carry
-legacy-format attestations and must be verified by omitting that flag; this
-transition window lasts until the old attestation tags are cleaned up.
+Both signatures and attestations are published in the
+[Sigstore bundle format][cosign-href] (`application/vnd.dev.sigstore.bundle.v0.3+json`),
+linked via the OCI 1.1 `subject` field (no legacy `sha256-*.sig` or `.att`
+tags are created for newly published images):
 
-Re-attesting the same digest (e.g. a re-run after a transient CI failure)
-currently appends a new referrer rather than replacing the prior one for that
-predicate type, so a given digest's Accessories list can carry more than one
-SBOM or provenance attestation over time; `cosign verify-attestation` still
-succeeds against any of them, but deduplication is not yet handled and may
-need a follow-up cleanup pass.
+* **Minimum client version (`cosign >= v3.1.6`, preferably `v3.1.7`):**
+  Required for `cosign verify` due to
+  [GHSA-8984-84r5-8mvx](https://github.com/sigstore/cosign/security/advisories/GHSA-8984-84r5-8mvx).
+  Cosign `<= v3.1.5` and `v2.6.x` do not enforce the signature predicate type
+  when verifying OCI 1.1 bundles and can falsely accept an SBOM or provenance
+  attestation bundle as an image signature — directly relevant here because
+  every published image carries three bundles sharing the same
+  `application/vnd.dev.sigstore.bundle.v0.3+json` media type. Do not rely on
+  `v2.6.x` for `cosign verify` (it auto-detects OCI 1.1 bundles even without
+  `--new-bundle-format` and lacks the `GHSA-8984-84r5-8mvx` fix).
+* **Pre-v3 legacy `.sig` images:** For older images not yet rebuilt since the
+  cosign v3 migration (including frozen `23-alpine` images) that still carry
+  legacy `sha256-*.sig` tags, pass `--new-bundle-format=false` to
+  `cosign verify` **only** — do not pass it to `cosign verify-attestation`,
+  which breaks attestation verification on images whose attestations were
+  already published as OCI 1.1 bundles. Because `--new-bundle-format=false` is
+  deprecated in cosign v3, frozen `23-alpine` images will eventually require an
+  older cosign binary or re-signing once the flag is removed.
+
+Re-signing or re-attesting the same digest (e.g. a re-run after a transient CI
+failure) currently appends a new referrer rather than replacing the prior one
+for that predicate type, so a given digest's Accessories list can carry more
+than one signature, SBOM, or provenance attestation over time; `cosign verify`
+and `cosign verify-attestation` still succeed against any of them, but
+deduplication is not yet handled and may need a follow-up cleanup pass.
 
 ## Database Migration
 
